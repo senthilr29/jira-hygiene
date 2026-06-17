@@ -1,0 +1,84 @@
+{% set d = current_team.epics %}
+
+{# Metric cards #}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+  <div class="bg-white rounded-xl border border-ink-200 p-4 hover:shadow-sm transition">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Open Epics</div>
+    <div class="text-3xl font-bold text-ink-950 tracking-tight mt-1">{{ d.open_epics }}</div>
+    <div class="text-xs text-ink-400 mt-1">all categories</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4 hover:shadow-sm transition">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">In Progress</div>
+    <div class="text-3xl font-bold text-amber-600 tracking-tight mt-1">{{ d.in_progress_epics }}</div>
+    <div class="text-xs text-ink-400 mt-1">epics actively worked</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4 hover:shadow-sm transition">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Total Children</div>
+    <div class="text-3xl font-bold text-ink-950 tracking-tight mt-1">{{ d.total_children }}</div>
+    <div class="text-xs text-ink-400 mt-1">across all epics</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4 hover:shadow-sm transition">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Done</div>
+    <div class="flex items-baseline gap-2 mt-1">
+      <span class="text-3xl font-bold text-emerald-600 tracking-tight">{{ d.children_done }}</span>
+      <span class="text-sm text-ink-500 font-medium">{{ d.pct_done }}%</span>
+    </div>
+    <div class="text-xs text-ink-400 mt-1">child tickets complete</div>
+  </div>
+</div>
+
+<div class="js-capture pt-2">
+{# Filter bar #}
+<form class="flex flex-wrap items-end gap-3 mb-5"
+      hx-get="/api/epics" hx-target="#epic-list" hx-trigger="change, keyup delay:300ms from:input[name=search]"
+      hx-swap="innerHTML">
+  <input type="hidden" name="team" value="{{ current_team.id }}" />
+
+  <div class="flex flex-col gap-1">
+    <label class="text-[11px] font-semibold text-ink-600 uppercase tracking-wider">⚙️ Category</label>
+    <select name="category" class="text-sm rounded-md border-ink-300 focus:ring-linear focus:border-linear">
+      <option value="all">All categories</option>
+      <option value="product">Product only</option>
+      <option value="engineering">Engineering only</option>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label class="text-[11px] font-semibold text-ink-600 uppercase tracking-wider">🎯 Quarter</label>
+    <select name="quarter" class="text-sm rounded-md border-ink-300 focus:ring-linear focus:border-linear">
+      <option value="all">All quarters</option>
+      <option value="with_goal">Quarterly goals only</option>
+      {% for q in d.quarters %}
+        <option value="{{ q }}">{{ q }} only</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <label class="text-[11px] font-semibold text-ink-600 uppercase tracking-wider">📊 Status</label>
+    <select name="status" class="text-sm rounded-md border-ink-300 focus:ring-linear focus:border-linear">
+      <option value="all">All statuses</option>
+      {% for s in d.statuses %}
+        <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1 flex-1 min-w-[240px]">
+    <label class="text-[11px] font-semibold text-ink-600 uppercase tracking-wider">🔎 Search</label>
+    <input type="text" name="search" placeholder="Type to search epic titles…"
+           class="text-sm rounded-md border-ink-300 focus:ring-linear focus:border-linear" />
+  </div>
+
+  <div class="htmx-indicator text-sm text-ink-400 self-center">
+    <i data-lucide="loader-2" class="w-4 h-4 animate-spin inline"></i>
+  </div>
+</form>
+
+{# Epic list (HTMX target) #}
+<div id="epic-list">
+  {% include 'partials/epic_list.html' with context %}
+</div>
+</div>
+
+<script>lucide.createIcons();</script>

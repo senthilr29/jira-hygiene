@@ -1,0 +1,62 @@
+{% set h = current_team.hygiene %}
+
+{# Top metric row #}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+  <div class="bg-white rounded-xl border border-ink-200 p-4">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Active Sprint</div>
+    <div class="text-base font-bold text-ink-950 mt-1">{{ h.sprint }}</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Clean Tickets</div>
+    <div class="flex items-baseline gap-2 mt-1">
+      <span class="text-3xl font-bold text-emerald-600 tracking-tight">{{ h.clean }}</span>
+      <span class="text-sm text-ink-500 font-medium">of {{ h.total }}</span>
+    </div>
+    <div class="text-xs text-ink-400 mt-1">{{ h.pct_clean }}% pass</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Flagged</div>
+    <div class="text-3xl font-bold text-amber-600 tracking-tight mt-1">{{ h.flagged }}</div>
+    <div class="text-xs text-ink-400 mt-1">need attention</div>
+  </div>
+  <div class="bg-white rounded-xl border border-ink-200 p-4">
+    <div class="text-[11px] font-semibold text-ink-500 uppercase tracking-wider">Won't-do Ignored</div>
+    <div class="text-3xl font-bold text-ink-700 tracking-tight mt-1">{{ h.skipped }}</div>
+    <div class="text-xs text-ink-400 mt-1">excluded from scan</div>
+  </div>
+</div>
+
+<div class="js-capture pt-2">
+{# Developer filter #}
+<form class="flex flex-wrap items-end gap-3 mb-5"
+      hx-get="/api/hygiene" hx-target="#hygiene-groups" hx-trigger="change">
+  <input type="hidden" name="team" value="{{ current_team.id }}" />
+
+  <div class="flex flex-col gap-1 min-w-[260px]">
+    <label class="text-[11px] font-semibold text-ink-600 uppercase tracking-wider">👤 Filter by developer</label>
+    <select name="developer" class="text-sm rounded-md border-ink-300 focus:ring-linear focus:border-linear">
+      <option value="all">All developers ({{ h.flagged }} flagged)</option>
+      {% for dev, n in h.developers_with_counts %}
+        <option value="{{ dev }}">{{ dev }} — {% if n == 0 %}clean ✓{% else %}{{ n }} miss{% if n != 1 %}es{% endif %}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="htmx-indicator text-sm text-ink-400 self-center">
+    <i data-lucide="loader-2" class="w-4 h-4 animate-spin inline"></i>
+  </div>
+</form>
+
+{% if h.flagged == 0 %}
+  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-5 text-center">
+    <div class="text-emerald-700 font-semibold">🎉 All tickets in this sprint are clean.</div>
+    <div class="text-emerald-600 text-sm mt-1">Nothing to action.</div>
+  </div>
+{% else %}
+  <div id="hygiene-groups">
+    {% include 'partials/hygiene_groups.html' with context %}
+  </div>
+{% endif %}
+</div>
+
+<script>lucide.createIcons();</script>

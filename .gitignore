@@ -1,0 +1,23 @@
+*.py[cod]
+.states
+.web
+*.db
+assets/external/
+# Environment files (contains secrets)
+.env
+!.env.example
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Output files
+*.csv
+
+# Virtualenv
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/

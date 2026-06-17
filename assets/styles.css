@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+  background: #FAFAFA;
+}
+
+* { box-sizing: border-box; }
+
+.linear-sidebar-item {
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.linear-sidebar-item:hover { background-color: #27272D; }
+
+.linear-card {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.linear-card:hover {
+  border-color: #D4D4D8;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+
+.kbd {
+  font-family: 'Inter', monospace;
+  font-size: 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: #A1A1AA;
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
